@@ -118,6 +118,12 @@ textarea {
   font-weight: 500;
 }
 
+.pull-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
 .content {
   animation: rise 0.8s ease 0.08s both;
 }

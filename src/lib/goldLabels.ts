@@ -1,5 +1,7 @@
+import type { GoldItem } from '../types/market'
+
 /** Shared gold field labels — used by sync script and UI fallback */
-export const GOLD_LABELS = {
+export const GOLD_LABELS: Record<string, string> = {
   '1l': 'Vàng SJC 1 lượng',
   '1c': 'Vàng SJC 1 chỉ',
   '5c': 'Vàng SJC 5 chỉ',
@@ -21,12 +23,14 @@ export const GOLD_ORDER = [
   'trangsuc49',
 ]
 
-export function labelForGoldKey(key) {
+export function labelForGoldKey(key: string): string {
   return GOLD_LABELS[key] || key.replaceAll('_', ' ').toUpperCase()
 }
 
-export function itemsFromGoldRaw(raw = {}) {
-  const items = []
+export function itemsFromGoldRaw(
+  raw: Record<string, string | number> = {},
+): GoldItem[] {
+  const items: GoldItem[] = []
   for (const [key, value] of Object.entries(raw)) {
     if (!key.startsWith('buy_')) continue
     const suffix = key.slice(4)

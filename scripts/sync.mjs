@@ -5,7 +5,6 @@ import { initializeApp as initAdmin, cert, getApps as getAdminApps } from 'fireb
 import { getFirestore as getAdminFirestore, FieldValue } from 'firebase-admin/firestore'
 import { initializeApp as initClient, getApps as getClientApps } from 'firebase/app'
 import { getFirestore as getClientFirestore, doc, setDoc } from 'firebase/firestore'
-import { itemsFromGoldRaw } from '../src/lib/goldLabels.js'
 
 const GOLD_URL = 'https://api.vnappmob.com/api/v2/gold/sjc'
 const FX_BANKS = [
@@ -13,6 +12,51 @@ const FX_BANKS = [
   { id: 'bid', label: 'BIDV' },
   { id: 'ctg', label: 'VietinBank' },
 ]
+
+const GOLD_LABELS = {
+  '1l': 'Vàng SJC 1 lượng',
+  '1c': 'Vàng SJC 1 chỉ',
+  '5c': 'Vàng SJC 5 chỉ',
+  nhan1c: 'Nhẫn tròn 1 chỉ',
+  nutrang_75: 'Nữ trang 75%',
+  nutrang_99: 'Nữ trang 99%',
+  nutrang_9999: 'Nữ trang 9999',
+  trangsuc49: 'Trang sức 49%',
+}
+
+const GOLD_ORDER = [
+  '1l',
+  '1c',
+  '5c',
+  'nhan1c',
+  'nutrang_9999',
+  'nutrang_99',
+  'nutrang_75',
+  'trangsuc49',
+]
+
+function itemsFromGoldRaw(raw = {}) {
+  const items = []
+  for (const [key, value] of Object.entries(raw)) {
+    if (!key.startsWith('buy_')) continue
+    const suffix = key.slice(4)
+    const buy = Number(value)
+    const sell = Number(raw[`sell_${suffix}`])
+    if (!Number.isFinite(buy) && !Number.isFinite(sell)) continue
+    items.push({
+      key: suffix,
+      label: GOLD_LABELS[suffix] || suffix.replaceAll('_', ' ').toUpperCase(),
+      buy: Number.isFinite(buy) ? buy : 0,
+      sell: Number.isFinite(sell) ? sell : 0,
+    })
+  }
+  items.sort((a, b) => {
+    const ai = GOLD_ORDER.indexOf(a.key)
+    const bi = GOLD_ORDER.indexOf(b.key)
+    return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi) || a.key.localeCompare(b.key)
+  })
+  return items
+}
 
 function requireEnv(name) {
   const value = process.env[name]?.trim()

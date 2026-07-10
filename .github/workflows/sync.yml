@@ -2,8 +2,9 @@ name: Sync market prices
 
 on:
   schedule:
-    # Mỗi giờ (UTC)
-    - cron: '0 * * * *'
+    # Giờ chẵn theo giờ Việt Nam (UTC+7): 00,02,04,...,22
+    # Tương đương UTC: 17,19,21,23,01,03,05,07,09,11,13,15
+    - cron: '0 1,3,5,7,9,11,13,15,17,19,21,23 * * *'
   workflow_dispatch:
 
 jobs:
@@ -18,7 +19,12 @@ jobs:
       - run: npm ci
       - name: Sync to Firestore
         env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
           VNAPPMOB_GOLD_API_KEY: ${{ secrets.VNAPPMOB_GOLD_API_KEY }}
           VNAPPMOB_FX_API_KEY: ${{ secrets.VNAPPMOB_FX_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}

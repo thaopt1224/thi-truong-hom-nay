@@ -1,6 +1,6 @@
 import type { GoldSnapshot } from '../types/market'
 import { formatDateTime, formatVnd } from '../lib/format'
-import { itemsFromGoldRaw } from '../lib/goldLabels.js'
+import { itemsFromGoldRaw } from '../lib/goldLabels'
 
 type Props = {
   gold: GoldSnapshot | null
