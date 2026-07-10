@@ -1,0 +1,25 @@
+name: Sync market prices
+
+on:
+  schedule:
+    # Mỗi giờ (UTC)
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Sync to Firestore
+        env:
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VNAPPMOB_GOLD_API_KEY: ${{ secrets.VNAPPMOB_GOLD_API_KEY }}
+          VNAPPMOB_FX_API_KEY: ${{ secrets.VNAPPMOB_FX_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: npm run sync
