@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "sync": "node scripts/sync.mjs",
-    "sync:schedule": "node scripts/schedule-sync.mjs"
+    "sync:schedule": "node scripts/schedule-sync.mjs",
+    "deploy": "npm run build && npx firebase-tools deploy --only hosting"
   },
   "dependencies": {
     "firebase": "^12.16.0",
