@@ -15,8 +15,8 @@ function App() {
         <p className="brand">Thị Trường Hôm Nay</p>
         <h1>Giá vàng &amp; ngoại hối</h1>
         <p className="lede">
-          Web luôn đọc từ Firebase. Chỉ kéo API khi mở trang vào giờ chẵn
-          (08:00, 10:00, 12:00…).
+          Giá vàng và ngoại hối được cập nhật vào các giờ chẵn (08:00, 10:00,
+          12:00…).
         </p>
         <p className="sync-line">
           Đồng bộ lần cuối: {formatDateTime(data?.syncedAt)}
@@ -26,7 +26,7 @@ function App() {
       </header>
 
       <main className="content">
-        {loading && <p className="status">Đang tải dữ liệu từ Firebase…</p>}
+        {loading && <p className="status">Đang tải dữ liệu…</p>}
         {error && !data && <p className="status error">{error}</p>}
 
         {data && (
@@ -38,7 +38,7 @@ function App() {
       </main>
 
       <footer className="footer">
-        <p>Nguồn: SJC · tỷ giá qua api.vnappmob.com · lưu trên Firebase</p>
+        <p>Nguồn: SJC · tỷ giá ngân hàng</p>
       </footer>
     </div>
   )

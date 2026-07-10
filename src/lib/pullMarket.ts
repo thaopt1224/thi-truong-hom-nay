@@ -65,12 +65,12 @@ async function fetchExchangeRate(apiKey: string): Promise<ExchangeRateSnapshot> 
 }
 
 export async function pullMarketToFirestore(): Promise<MarketDoc> {
-  if (!db) throw new Error('Firebase chưa cấu hình.')
+  if (!db) throw new Error('Ứng dụng chưa sẵn sàng.')
 
   const goldKey = import.meta.env.VITE_VNAPPMOB_GOLD_API_KEY as string | undefined
   const fxKey = import.meta.env.VITE_VNAPPMOB_FX_API_KEY as string | undefined
   if (!goldKey || !fxKey) {
-    throw new Error('Thiếu VITE_VNAPPMOB_GOLD_API_KEY / VITE_VNAPPMOB_FX_API_KEY trong .env')
+    throw new Error('Thiếu cấu hình khóa dữ liệu thị trường.')
   }
 
   const goldPayload = await fetchJson(GOLD_URL, goldKey)

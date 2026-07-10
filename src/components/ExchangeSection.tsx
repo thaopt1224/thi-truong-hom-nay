@@ -28,10 +28,7 @@ export function ExchangeSection({ exchangeRate }: Props) {
       </div>
 
       {!exchangeRate?.items?.length ? (
-        <p className="empty">
-          Chưa có dữ liệu tỷ giá. API VCB hiện đang trả rỗng — chạy lại npm run
-          sync để dùng ngân hàng dự phòng.
-        </p>
+        <p className="empty">Chưa có dữ liệu tỷ giá.</p>
       ) : (
         <div className="table-wrap">
           <table>

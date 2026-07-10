@@ -16,7 +16,7 @@ type MarketState = {
 const LOAD_TIMEOUT_MS = 10000
 
 const FIRESTORE_SETUP_HINT =
-  'Firestore chưa sẵn sàng. Hãy tạo Firestore Database và publish rules từ file firestore.rules.'
+  'Không kết nối được máy chủ dữ liệu. Vui lòng thử lại sau.'
 
 function friendlyError(message: string): string {
   const lower = message.toLowerCase()
@@ -42,7 +42,7 @@ export function useMarketData(): MarketState {
         ...s,
         data: null,
         loading: false,
-        error: 'Chưa cấu hình Firebase. Kiểm tra file .env (các biến VITE_FIREBASE_*).',
+        error: 'Ứng dụng chưa được cấu hình đầy đủ. Vui lòng kiểm tra lại.',
       }))
       return
     }
@@ -68,7 +68,7 @@ export function useMarketData(): MarketState {
           ...s,
           pullNote: isEvenHourVietnam()
             ? 'Giờ chẵn — dữ liệu khung giờ này đã được cập nhật.'
-            : 'Ngoài giờ chẵn — chỉ hiển thị dữ liệu đã lưu trên Firebase.',
+            : 'Ngoài giờ chẵn — đang hiển thị dữ liệu đã lưu.',
         }))
         return
       }
@@ -78,8 +78,8 @@ export function useMarketData(): MarketState {
         ...s,
         pulling: true,
         pullNote: hasData
-          ? 'Giờ chẵn — đang kéo dữ liệu mới từ API…'
-          : 'Chưa có dữ liệu — đang kéo lần đầu từ API…',
+          ? 'Giờ chẵn — đang cập nhật dữ liệu mới…'
+          : 'Chưa có dữ liệu — đang tải lần đầu…',
       }))
 
       try {
@@ -90,7 +90,7 @@ export function useMarketData(): MarketState {
           pullNote: 'Đã cập nhật dữ liệu mới.',
         }))
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Pull API thất bại.'
+        const message = err instanceof Error ? err.message : 'Cập nhật dữ liệu thất bại.'
         setState((s) => ({
           ...s,
           pulling: false,
@@ -112,9 +112,7 @@ export function useMarketData(): MarketState {
           ...s,
           data,
           loading: false,
-          error: data
-            ? null
-            : 'Chưa có dữ liệu trên Firestore. Đang kiểm tra có cần pull API…',
+          error: data ? null : 'Chưa có dữ liệu. Đang kiểm tra cập nhật…',
         }))
 
         void maybePull(Boolean(data), data?.syncedAt)
@@ -144,7 +142,7 @@ export function useMarketData(): MarketState {
       (err) => {
         setState((s) => ({
           ...s,
-          error: friendlyError(err.message || 'Không đọc được dữ liệu từ Firebase.'),
+          error: friendlyError(err.message || 'Không tải được dữ liệu.'),
         }))
       },
     )
