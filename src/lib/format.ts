@@ -18,6 +18,21 @@ export function formatRate(value: number | null | undefined): string {
   return number.format(value)
 }
 
+const compactMillions = new Intl.NumberFormat('vi-VN', {
+  maximumFractionDigits: 1,
+  minimumFractionDigits: 0,
+})
+
+export function formatCompactVnd(value: number | null | undefined): string {
+  if (value == null || Number.isNaN(value)) return '—'
+  return `${compactMillions.format(value / 1_000_000)}tr`
+}
+
+export function formatShortDate(dateKey: string): string {
+  const [, month, day] = dateKey.split('-')
+  return `${day}/${month}`
+}
+
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return 'Chưa cập nhật'
   const date = new Date(iso)

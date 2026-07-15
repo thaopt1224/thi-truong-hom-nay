@@ -42,6 +42,12 @@ export function evenHourSlotKey(date = new Date()): string {
   return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}-${String(hour).padStart(2, '0')}`
 }
 
+/** Ngày theo giờ VN, ví dụ 2026-07-10 — dùng làm doc id lịch sử giá vàng */
+export function vietnamDateKey(date = new Date()): string {
+  const p = getVietnamParts(date)
+  return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`
+}
+
 /**
  * Khi mở web:
  * - Giờ lẻ → không pull API (chỉ đọc Firebase)

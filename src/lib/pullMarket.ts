@@ -1,7 +1,10 @@
 import { doc, setDoc } from 'firebase/firestore'
 import { db } from './firebase'
 import { itemsFromGoldRaw } from './goldLabels'
+import { vietnamDateKey } from './vietnamTime'
 import type { ExchangeRateSnapshot, GoldSnapshot, MarketDoc } from '../types/market'
+
+const HISTORY_GOLD_KEY = '1l'
 
 const GOLD_URL = 'https://api.vnappmob.com/api/v2/gold/sjc'
 const FX_BANKS = [
@@ -54,6 +57,14 @@ function normalizeFx(
   }
 }
 
+/** API gold/sjc bỏ qua tham số date_from/date_to (đã kiểm chứng) — chỉ trả giá mới nhất,
+ *  nên lịch sử được tích lũy dần mỗi lần pull: 1 điểm/ngày (VN), ghi đè trong ngày. */
+function goldHistoryPointFromGold(gold: GoldSnapshot) {
+  const flagship = gold.items.find((item) => item.key === HISTORY_GOLD_KEY) ?? gold.items[0]
+  const dateKey = vietnamDateKey(new Date(gold.updatedAt))
+  return { date: dateKey, buy: flagship?.buy ?? 0, sell: flagship?.sell ?? 0, updatedAt: gold.updatedAt }
+}
+
 async function fetchExchangeRate(apiKey: string): Promise<ExchangeRateSnapshot> {
   for (const bank of FX_BANKS) {
     const url = `https://api.vnappmob.com/api/v2/exchange_rate/${bank.id}?api_key=${encodeURIComponent(apiKey)}`
@@ -84,5 +95,9 @@ export async function pullMarketToFirestore(): Promise<MarketDoc> {
   }
 
   await setDoc(doc(db, 'market', 'latest'), docData, { merge: true })
+
+  const historyPoint = goldHistoryPointFromGold(gold)
+  await setDoc(doc(db, 'goldHistory', historyPoint.date), historyPoint, { merge: true })
+
   return docData
 }

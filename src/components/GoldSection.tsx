@@ -1,12 +1,14 @@
-import type { GoldSnapshot } from '../types/market'
+import type { GoldHistoryPoint, GoldSnapshot } from '../types/market'
 import { formatDateTime, formatVnd } from '../lib/format'
 import { itemsFromGoldRaw } from '../lib/goldLabels'
+import { GoldChart } from './GoldChart'
 
 type Props = {
   gold: GoldSnapshot | null
+  history: GoldHistoryPoint[]
 }
 
-export function GoldSection({ gold }: Props) {
+export function GoldSection({ gold, history }: Props) {
   const items =
     gold?.items?.length
       ? gold.items
@@ -23,6 +25,8 @@ export function GoldSection({ gold }: Props) {
         </div>
         <p className="meta">Cập nhật {formatDateTime(gold?.updatedAt)}</p>
       </div>
+
+      <GoldChart points={history} />
 
       {!items.length ? (
         <p className="empty">Chưa có dữ liệu giá vàng.</p>

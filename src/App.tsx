@@ -1,11 +1,22 @@
+import { useState } from 'react'
 import { ExchangeSection } from './components/ExchangeSection'
 import { GoldSection } from './components/GoldSection'
 import { useMarketData } from './hooks/useMarketData'
+import { useGoldHistory } from './hooks/useGoldHistory'
 import { formatDateTime } from './lib/format'
 import './App.css'
 
+type Tab = 'gold' | 'exchange'
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'gold', label: 'Giá vàng' },
+  { id: 'exchange', label: 'Ngoại hối' },
+]
+
 function App() {
   const { data, loading, error, pulling, pullNote } = useMarketData()
+  const goldHistory = useGoldHistory()
+  const [tab, setTab] = useState<Tab>('gold')
 
   return (
     <div className="page">
@@ -30,10 +41,30 @@ function App() {
         {error && !data && <p className="status error">{error}</p>}
 
         {data && (
-          <div className="grid">
-            <GoldSection gold={data.gold ?? null} />
-            <ExchangeSection exchangeRate={data.exchangeRate ?? null} />
-          </div>
+          <>
+            <div className="tabs" role="tablist" aria-label="Chọn loại dữ liệu">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  className="tab-button"
+                  onClick={() => setTab(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid">
+              {tab === 'gold' ? (
+                <GoldSection gold={data.gold ?? null} history={goldHistory} />
+              ) : (
+                <ExchangeSection exchangeRate={data.exchangeRate ?? null} />
+              )}
+            </div>
+          </>
         )}
       </main>
 

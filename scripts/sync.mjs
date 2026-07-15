@@ -7,6 +7,28 @@ import { initializeApp as initClient, getApps as getClientApps } from 'firebase/
 import { getFirestore as getClientFirestore, doc, setDoc } from 'firebase/firestore'
 
 const GOLD_URL = 'https://api.vnappmob.com/api/v2/gold/sjc'
+const HISTORY_GOLD_KEY = '1l'
+
+function vietnamDateKey(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date)
+  const get = (type) => parts.find((p) => p.type === type)?.value
+  return `${get('year')}-${get('month')}-${get('day')}`
+}
+
+/** API gold/sjc bỏ qua tham số date_from/date_to (đã kiểm chứng) — chỉ trả giá mới nhất,
+ *  nên lịch sử được tích lũy dần mỗi lần sync: 1 điểm/ngày (VN), ghi đè trong ngày. */
+function goldHistoryPoint(gold) {
+  const flagship = gold.items.find((item) => item.key === HISTORY_GOLD_KEY) ?? gold.items[0]
+  if (!flagship) return null
+  const dateKey = vietnamDateKey(new Date(gold.updatedAt))
+  return { date: dateKey, buy: flagship.buy, sell: flagship.sell, updatedAt: gold.updatedAt }
+}
+
 const FX_BANKS = [
   { id: 'vcb', label: 'Vietcombank' },
   { id: 'bid', label: 'BIDV' },
@@ -139,7 +161,7 @@ function hasServiceAccount() {
   return false
 }
 
-async function writeWithAdmin(docData) {
+async function writeWithAdmin(docData, historyPoint) {
   const projectId = requireEnv('VITE_FIREBASE_PROJECT_ID')
   if (!getAdminApps().length) {
     const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH
@@ -162,9 +184,14 @@ async function writeWithAdmin(docData) {
     { merge: true },
   )
   console.log('Đã ghi Firestore bằng Admin SDK: market/latest')
+
+  if (historyPoint) {
+    await db.doc(`goldHistory/${historyPoint.date}`).set(historyPoint, { merge: true })
+    console.log(`Đã ghi lịch sử giá vàng: goldHistory/${historyPoint.date}`)
+  }
 }
 
-async function writeWithClient(docData) {
+async function writeWithClient(docData, historyPoint) {
   const firebaseConfig = {
     apiKey: requireEnv('VITE_FIREBASE_API_KEY'),
     authDomain: requireEnv('VITE_FIREBASE_AUTH_DOMAIN'),
@@ -189,6 +216,11 @@ async function writeWithClient(docData) {
 
   await Promise.race([writePromise, timeoutPromise])
   console.log('Đã ghi Firestore bằng Client SDK: market/latest')
+
+  if (historyPoint) {
+    await setDoc(doc(db, 'goldHistory', historyPoint.date), historyPoint, { merge: true })
+    console.log(`Đã ghi lịch sử giá vàng: goldHistory/${historyPoint.date}`)
+  }
 }
 
 async function main() {
@@ -198,6 +230,7 @@ async function main() {
   console.log('Đang lấy giá vàng SJC...')
   const goldPayload = await fetchJson(GOLD_URL, goldKey)
   const gold = normalizeGold(goldPayload)
+  const historyPoint = goldHistoryPoint(gold)
 
   const exchangeRate = await fetchExchangeRate(fxKey)
 
@@ -208,10 +241,10 @@ async function main() {
   }
 
   if (hasServiceAccount()) {
-    await writeWithAdmin(docData)
+    await writeWithAdmin(docData, historyPoint)
   } else {
     console.log('Không thấy serviceAccountKey.json — dùng Client SDK...')
-    await writeWithClient(docData)
+    await writeWithClient(docData, historyPoint)
   }
 
   console.log(`- Vàng: ${gold.items.length} loại`)

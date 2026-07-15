@@ -31,3 +31,9 @@ export type MarketDoc = {
   exchangeRate: ExchangeRateSnapshot
   syncedAt: string
 }
+
+export type GoldHistoryPoint = {
+  date: string
+  buy: number
+  sell: number
+}
