@@ -1,5 +1,6 @@
 import type { ExchangeRateSnapshot } from '../types/market'
 import { formatDateTime, formatRate } from '../lib/format'
+import { AdBanner } from './AdBanner'
 
 type Props = {
   exchangeRate: ExchangeRateSnapshot | null
@@ -55,6 +56,8 @@ export function ExchangeSection({ exchangeRate }: Props) {
           </table>
         </div>
       )}
+
+      <AdBanner slot={import.meta.env.VITE_ADSENSE_SLOT_EXCHANGE as string | undefined} />
     </section>
   )
 }

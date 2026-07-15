@@ -1,6 +1,7 @@
 import type { GoldHistoryPoint, GoldSnapshot } from '../types/market'
 import { formatDateTime, formatVnd } from '../lib/format'
 import { itemsFromGoldRaw } from '../lib/goldLabels'
+import { AdBanner } from './AdBanner'
 import { GoldChart } from './GoldChart'
 
 type Props = {
@@ -52,6 +53,8 @@ export function GoldSection({ gold, history }: Props) {
           </table>
         </div>
       )}
+
+      <AdBanner slot={import.meta.env.VITE_ADSENSE_SLOT_GOLD as string | undefined} />
     </section>
   )
 }
